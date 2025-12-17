@@ -1,0 +1,140 @@
+{
+  "name": "Telegram Chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -480,
+        -128
+      ],
+      "id": "9de95670-0a3c-4e71-8cc4-31099535c9d0",
+      "name": "Telegram Trigger",
+      "webhookId": "e7415bf2-393e-4ca3-8f61-90298594b4f7",
+      "credentials": {
+        "telegramApi": {
+          "id": "uLi7jcgRkcvOLHUv",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=You are a helpful assistant.\\n\nToday is: {{ $now }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        -240,
+        -128
+      ],
+      "id": "f34879a3-8f7e-458a-91cc-47621098f9a5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -240,
+        64
+      ],
+      "id": "20fe6cab-c2a4-430d-a75f-ccf7175152e9",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "kecyjqaizIYHb5rs",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -128
+      ],
+      "id": "dcf41d5b-039d-4474-8fcd-c36656131446",
+      "name": "Telegram",
+      "webhookId": "f6f444bd-b867-4f56-98f7-03c68ffd05c4",
+      "credentials": {
+        "telegramApi": {
+          "id": "uLi7jcgRkcvOLHUv",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4ea0d771-fde4-4bf1-be6c-91826d538e65",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "32fa31853b06616920052179741119ffcafc55b24933e0e6ab417e92a686687f"
+  },
+  "id": "IdtnkKPvowrk0rlU",
+  "tags": []
+}
